@@ -144,7 +144,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); margin: 4px 0 10px
 .item .q { font-family: var(--f-mono); font-size: 12px; }
 .item small, .card small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
 .tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); white-space: nowrap; align-self: start; }
-.tag.sug { border-color: #c98a1b; } .tag.open { border-color: #c4453a; border-style: dashed; }
+.tag.set { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); } .tag.sug { border-color: #c98a1b; } .tag.open { border-color: #c4453a; border-style: dashed; }
 .cut { margin: 0 0 8px 42px; font-size: 12px; } .cut summary { cursor: pointer; color: var(--accent); }
 .cut div { font-family: var(--f-mono); font-size: 11.5px; padding: 1px 0; }
 .field { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 0; }
@@ -259,7 +259,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); margin: 4px 0 10px
       <section>
         <h2>Assumptions</h2>
         <div id="fields"></div>
-        <p class="hint">Hidden parts carry no weight, so the build phase changes the result. The tubes are checked as unwelded 6060-T66 with a 1.5 safety factor on yield. A weld roughly halves the strength next to it. The plywood is not counted as helping. This is a hand calculation for comparing options, not a structural approval.</p>
+        <p class="hint">Hidden parts carry no weight, so the build phase changes the result. The tubes are checked as 6060-T66 with a 1.5 safety factor on yield: 160 MPa in the plain tube and 60 MPa within 30 mm of a weld. The plywood is not counted as helping. This is a hand calculation for comparing options, not a structural approval.</p>
       </section>
     </div>
   </aside>
@@ -296,7 +296,9 @@ const D = {
   lowerFrame: { thk: 15 },                 // aluminium, bolted through the trailer floor together with the rails
   floorTube: 30,                           // 30 × 30 aluminium square tube under the trailer floor, below each rail
   rail: { x: 260, len: 2000, w: 20, h: 17.5, blockL: 77.5, blockW: 44, blockH: 30 },  // HGR20 rail + HGH20CA block; blockH = rail bottom to block top
-  upperFrame: { h: 40, tube: 40 },         // aluminium, ties the 4 blocks together, plywood on top
+  // welded 6060 aluminium, ties the 4 blocks together, plywood on top. Side tubes and rear tube 60 × 40 × 4 lying flat, mitred 45° at
+  // the rear corners; 3 spacers 40 × 40 × 3 butted between the sides, the front one ending frontInset from the front ends, equal gaps.
+  upperFrame: { h: 40, w: 60, t: 4, len: 2000, rearLen: 580, spacer: 40, spacerT: 3, spacerLen: 460, spacers: 3, frontInset: 100 },
   kitchen: { len: 1200, w: 415, h: 550, stoveLen: 700, bottleLen: 200, bottleTravel: 320, stoveY: 930, drawerY: 110, drawerTravel: 300, boardTravel: 300, flapHingeY: 950, openSide: 1 },
   // left. stoveY = stove standing surface above ground. drawerY = side drawer bottom above kitchen bottom (clears slides).
   // flapHingeY = height above ground of the front table's hinge (= table height when open).
@@ -374,7 +376,7 @@ defPart('legs', 'Support legs', '#8e9ba3', '4 × telescopic, on side walls');
 defPart('floortube', 'Floor tubes', '#8fa0ab', '2 × 30 × 30 aluminium under the floor · rails bolt through into them');
 defPart('lowerframe', 'Lower frame', '#c2c8cd', '15 mm aluminium plate under each rail · bolted through the floor');
 defPart('rails', 'Linear rails', '#7f8a91', '2 × HGR20 2000 mm · 2 HGH20CA blocks each');
-defPart('upperframe', 'Upper frame', '#b4c3cc', '40 mm aluminium · ties the 4 blocks · shape TBD');
+defPart('upperframe', 'Upper frame', '#b4c3cc', '6060 aluminium, TIG welded · 60 × 40 × 4 sides and rear, 3 spacers 40 × 40 × 3');
 defPart('slider', 'Sliding floor', '#f1d59c', '1990 × 1035 plywood · travel 800');
 defPart('lock', 'Locking handle', '#d0574b', 'handle, rod, side pins · L brackets, open + closed holes');
 defPart('kitchen', 'Kitchen drawer', '#b3dfc2', '1200 × 415 × 550 · stove 700, bottles 200, box 300 · left');
@@ -491,14 +493,27 @@ for (const s of [1, -1]) for (const z of [190, D.inL - 170]) {
 // allows, the rear one 800 mm from the rail's rear end so it is still fully on the rail when the floor is out.
 // The upper frame ties the 4 blocks together and runs to the floor's rear edge; the plywood sits on it.
 // Lower frame is just a plate under each rail; the rail bolts through plate and trailer floor into a
-// 30 × 30 square tube under the floor. Upper frame shape is a placeholder.
+// 30 × 30 square tube under the floor. The upper frame is welded.
 const floorG = new THREE.Group(); scene.add(floorG);
 const longTubes = {};
-const sw = D.slide.w / 2, RL = D.rail, UT = D.upperFrame.tube;
+const sw = D.slide.w / 2, RL = D.rail, UF = D.upperFrame;
+const UF0 = D.slide.len - UF.len;                       // rear end of the frame (floor-local): 2000 mm frame under a 1990 mm floor, flush at the front
+const spGap = (UF.len - UF.frontInset - UF.w - UF.spacers * UF.spacer) / UF.spacers;
+const spacerZ = Array.from({ length: UF.spacers }, (_, i) => UF0 + UF.w + (i + 1) * spGap + i * UF.spacer);   // rear edge of each spacer
+// tube with its ends cut at 45°: pulls the vertices on the inner side in by the tube width
+function mitre(geo, axis, inner, ends) {
+  const p = geo.attributes.position, half = geo.parameters[axis === 'Z' ? 'depth' : 'width'] / 2, lim = half - UF.w;
+  for (let i = 0; i < p.count; i++) {
+    if (!inner(p, i)) continue;
+    const v = p['get' + axis](i);
+    if (v < -lim && ends[0]) p['set' + axis](i, -lim); else if (v > lim && ends[1]) p['set' + axis](i, lim);
+  }
+  geo.computeVertexNormals(); return geo;
+}
 const railZ1 = D.inL - D.slide.frontGap, railZ0 = railZ1 - RL.len;   // rails against the front wall
 const blockZ = [railZ1 - RL.blockL / 2, railZ0 + RL.blockL / 2 + D.slide.travel].map(z => z - slideZ0);  // front, rear (floor-local)
 const lockZ = blockZ[1] + 90, lockY = (yUF + yPly) / 2;   // lock box just in front of the rear block cross member
-const BRK = { gap: 30, t: 5, foot: 28 };                // L bracket: vertical leg outboard of the upper frame
+const BRK = { gap: UF.w / 2 + 5, t: 5, foot: 25 };                // L bracket: vertical leg outboard of the upper frame
 for (const s of [1, -1]) {
   const xr = s * RL.x;
   box('floortube', scene, xr - D.floorTube / 2, xr + D.floorTube / 2, D.floorY - D.floorThk - D.floorTube, D.floorY - D.floorThk, railZ0, railZ1);   // tube under the floor
@@ -506,19 +521,20 @@ for (const s of [1, -1]) {
   box('rails', scene, xr - RL.w / 2, xr + RL.w / 2, yLF, yLF + RL.h, railZ0, railZ1);                 // rail
   for (const bz of blockZ)
     box('rails', floorG, xr - RL.blockW / 2, xr + RL.blockW / 2, yLF + 5, yUF, bz - RL.blockL / 2, bz + RL.blockL / 2, { color: '#4f585e' });
-  longTubes[s] = addMesh('upperframe', new THREE.BoxGeometry(UT, UT, D.slide.len, 1, 1, 100), floorG, [xr, yUF + UT / 2, D.slide.len / 2]);   // tube over the blocks, segmented for the stress colours
+  longTubes[s] = addMesh('upperframe', mitre(new THREE.BoxGeometry(UF.w, UF.h, UF.len, 1, 1, 100), 'Z', (p, i) => p.getX(i) * s < 0, [1, 0]),
+    floorG, [xr, yUF + UF.h / 2, UF0 + UF.len / 2]);   // side tube over the blocks, segmented for the stress colours
 }
-for (const z of [0, blockZ[1] - UT / 2, blockZ[0] - UT / 2, D.slide.len - UT])
-  box('upperframe', floorG, -(RL.x - UT / 2), RL.x - UT / 2, yUF, yPly, z, z + UT);                   // cross tubes
+addMesh('upperframe', mitre(new THREE.BoxGeometry(UF.rearLen, UF.h, UF.w), 'X', (p, i) => p.getZ(i) > 0, [1, 1]), floorG, [0, yUF + UF.h / 2, UF0 + UF.w / 2]);   // rear tube
+for (const z of spacerZ) box('upperframe', floorG, -UF.spacerLen / 2, UF.spacerLen / 2, yUF, yPly, z, z + UF.spacer);
 box('slider', floorG, -sw, sw, yPly, FT, 0, D.slide.len);
 
 // Locking handle (Accuride DR-HAND-3 style): handle on the rear cross tube, centre rod forward to the lock box,
 // which pushes 2 pins out sideways through the frame tubes into holes in the L brackets (closed + open).
 {
   const k = 'lock', y = lockY;
-  box(k, floorG, -210, 210, y - 14, y + 14, -42, -28, { color: '#2b2f33' });                          // grip
-  for (const sx of [-1, 1]) box(k, floorG, sx * 210, sx * 185, y - 14, y + 14, -28, 0, { color: '#2b2f33' });   // standoffs
-  box(k, floorG, -14, 14, y - 10, y + 10, -50, -28);                                                 // release button
+  box(k, floorG, -210, 210, y - 14, y + 14, UF0 - 42, UF0 - 28, { color: '#2b2f33' });                          // grip
+  for (const sx of [-1, 1]) box(k, floorG, sx * 210, sx * 185, y - 14, y + 14, UF0 - 28, UF0, { color: '#2b2f33' });   // standoffs
+  box(k, floorG, -14, 14, y - 10, y + 10, UF0 - 50, UF0 - 28);                                                 // release button
   addMesh(k, new THREE.CylinderGeometry(4, 4, lockZ, 10).rotateX(Math.PI / 2), floorG, [0, y, lockZ / 2], { noEdges: true, color: '#c9d0d5' });   // rod
   box(k, floorG, -200, 200, y - 12, y + 12, lockZ - 15, lockZ + 15, { color: '#c9d0d5' });           // lock box
   for (const s of [1, -1]) {
@@ -870,8 +886,8 @@ const SL_EXTRA = {
   'Lists the parts that are shown. Pick a build phase on the Build tab to narrow it.': 'Našteti so prikazani deli. Za krajši seznam izberi fazo na zavihku Gradnja.',
   'Position': 'Položaj', 'Closed': 'Zaprto', 'Floor out': 'Dno ven', 'Drawers out': 'Predali ven', 'Everything out': 'Vse ven',
   'Checks': 'Preverjanja', 'Assumptions': 'Predpostavke',
-  'Hidden parts carry no weight, so the build phase changes the result. The tubes are checked as unwelded 6060-T66 with a 1.5 safety factor on yield. A weld roughly halves the strength next to it. The plywood is not counted as helping. This is a hand calculation for comparing options, not a structural approval.':
-    'Skriti deli nimajo teže, zato faza gradnje spremeni rezultat. Cevi so preverjene kot nevarjen 6060-T66 z varnostnim faktorjem 1,5 na mejo tečenja. Zvar približno prepolovi trdnost ob sebi. Pomoč vezane plošče ni upoštevana. To je ročni izračun za primerjavo možnosti, ne statična potrditev.',
+  'Hidden parts carry no weight, so the build phase changes the result. The tubes are checked as 6060-T66 with a 1.5 safety factor on yield: 160 MPa in the plain tube and 60 MPa within 30 mm of a weld. The plywood is not counted as helping. This is a hand calculation for comparing options, not a structural approval.':
+    'Skriti deli nimajo teže, zato faza gradnje spremeni rezultat. Cevi so preverjene kot 6060-T66 z varnostnim faktorjem 1,5 na mejo tečenja: 160 MPa v cevi in 60 MPa do 30 mm od zvara. Pomoč vezane plošče ni upoštevana. To je ročni izračun za primerjavo možnosti, ne statična potrditev.',
   'Separates every part that is shown.': 'Loči vse prikazane dele.',
   'Click a part in the model, then take it apart here.': 'Klikni del v modelu in ga tu razstavi.',
   'Taking apart:': 'Razstavljam:',
@@ -882,6 +898,8 @@ const SL_EXTRA = {
   'Person on the floor edge': 'Oseba na robu dna', 'Empty trailer': 'Prazna prikolica', 'Roof top tent weight': 'Teža šotora',
   'Bump factor': 'Faktor sunkov', 'Upper frame tube': 'Cev zgornjega okvira', 'Floor tube wall': 'Stena cevi pod dnom',
   'Upper frame, left tube': 'Zgornji okvir, leva cev', 'Upper frame, right tube': 'Zgornji okvir, desna cev',
+  'Left tube, at the welds': 'Leva cev, ob zvarih', 'Right tube, at the welds': 'Desna cev, ob zvarih',
+  '60 × 40 × 4 flat': '60 × 40 × 4 ležeča', '60 × 40 × 4 upright': '60 × 40 × 4 pokončna', '80 × 40 × 4 upright': '80 × 40 × 4 pokončna',
   'Rear edge drops': 'Zadnji rob se povesi',
   'Tubes under the floor, behind the chassis': 'Cevi pod dnom, za podvozjem',
   'Assumes nothing supports the last 300 mm of the floor.': 'Predpostavlja, da zadnjih 300 mm dna ni podprtih.',
@@ -895,7 +913,9 @@ const SL_EXTRA = {
   'TPV KT-EU2 box trailer': 'Prikolica TPV KT-EU2', 'Trailer floor plywood': 'Vezana plošča dna prikolice', 'Gas strut': 'Plinska vzmet', 'Support leg with clamp': 'Podporna noga z objemko',
   'Square tube, aluminium': 'Kvadratna cev, aluminij', 'Flat bar, aluminium': 'Ploščati profil, aluminij', 'Rail bolt with nut': 'Vijak vodila z matico',
   'Linear rail HGR20': 'Linearno vodilo HGR20', 'Rail block HGH20CA': 'Voziček HGH20CA', 'Block bolt': 'Vijak vozička',
-  'Long tube, aluminium': 'Vzdolžna cev, aluminij', 'Cross tube, aluminium': 'Prečna cev, aluminij', 'Sliding floor plywood': 'Vezana plošča izvlečnega dna',
+  'Side tube, 6060': 'Stranska cev, 6060', 'Rear tube, 6060': 'Zadnja cev, 6060', 'Spacer tube, 6060': 'Prečna cev, 6060', 'Decided': 'Izbrano',
+  'one end mitred 45°': 'en konec rezan pod 45°', 'both ends mitred 45°': 'oba konca rezana pod 45°', 'square ends, TIG welded to the side tubes': 'ravno odrezana, TIG varjena na stranski cevi',
+  'Sliding floor plywood': 'Vezana plošča izvlečnega dna',
   'Locking handle with rod and pins': 'Ročaj z zaklepom, palico in zatičema', 'L bracket': 'L nosilec', 'Kitchen plywood': 'Vezana plošča za kuhinjo',
   'Side drawer slides, pair': 'Vodila stranskega predala, par', 'Bottle drawer slides, pair': 'Vodila predala za steklenice, par', 'Table hinge': 'Tečaj mizice',
   '2-burner stove': 'Kuhalnik z 2 gorilnikoma', 'Fridge tray': 'Pladenj hladilnika', 'Chest fridge': 'Prenosni hladilnik',
@@ -903,7 +923,7 @@ const SL_EXTRA = {
   'Water tank': 'Rezervoar za vodo', 'Pump, hoses and tap': 'Črpalka, cevi in pipa', 'Water system box': 'Škatla vodnega sistema',
   'thickness to measure': 'debelino je treba izmeriti', 'force depends on tent weight': 'sila je odvisna od teže šotora', 'model to choose': 'model še ni izbran',
   'wall thickness to choose': 'debelina stene še ni izbrana', 'one per rail hole; length covers rail, plate, floor and tube': 'eden na luknjo vodila; dolžina čez vodilo, ploščo, dno in cev',
-  'length depends on the upper frame': 'dolžina je odvisna od zgornjega okvira', 'see the Loads tab before choosing the size': 'pred izbiro dimenzije poglej zavihek Obremenitve',
+  'goes into the block through the 4 mm tube wall': 'gre v voziček skozi 4 mm steno cevi',
   'fit around the drawn space': 'prilagodi narisanemu prostoru', 'layout to decide': 'razporeditev še ni določena',
   'full extension, 300 mm travel': 'polni izvlek, hod 300 mm', 'full extension, 320 mm travel': 'polni izvlek, hod 320 mm',
 };
@@ -963,7 +983,7 @@ const SL_TEXT = {
   'Linear rails': 'Linearna vodila',
   '2 × HGR20 2000 mm · 2 HGH20CA blocks each': '2 × HGR20 2000 mm · po 2 vozička HGH20CA',
   'Upper frame': 'Zgornji okvir',
-  '40 mm aluminium · ties the 4 blocks · shape TBD': '40 mm aluminij · povezuje 4 vozičke · oblika še odprta',
+  '6060 aluminium, TIG welded · 60 × 40 × 4 sides and rear, 3 spacers 40 × 40 × 3': 'aluminij 6060, TIG varjen · stranici in zadaj 60 × 40 × 4, 3 prečke 40 × 40 × 3',
   'Locking handle': 'Ročaj z zaklepom',
   'handle, rod, side pins · L brackets, open + closed holes': 'ročaj, palica, stranska zatiča · L nosilca z luknjama za odprto + zaprto',
   '1990 × 1035 plywood · travel 800': '1990 × 1035 vezana plošča · hod 800',
@@ -990,13 +1010,12 @@ if ((navigator.languages?.[0] || navigator.language || '').toLowerCase().startsW
 
 // ---------- Parts list data ----------
 // Per part: [name, qty, size, status, kg each (0 = not known), note]. Sizes come from D, so they follow the model.
-// status: 'design' = named or dimensioned in this model, 'sug' = a suggestion, 'open' = still to choose.
+// status: 'set' = decided, 'design' = named or dimensioned in this model, 'sug' = a suggestion, 'open' = still to choose.
 const t = s => (document.documentElement.lang === 'sl' && SL_TEXT[s]) || s;
 const ALU = 2.7e-6, PLY = 0.65e-6;                                   // kg/mm³
 const railHoles = Math.floor((D.rail.len - 40) / 60) + 1;            // HGR20: 60 mm pitch, 20 mm from the end
 const tubeArea = (w, h, th) => w * h - (w - 2 * th) * (h - 2 * th);
 const BOLT = Math.ceil((9 + D.lowerFrame.thk + D.floorThk + D.floorTube + 6) / 5) * 5;   // 9 = rail under the bolt head, 6 = nut
-const crossLen = 2 * D.rail.x - D.upperFrame.tube;
 const BOM = {
   chassis: [['TPV KT-EU2 box trailer', 1, `${D.inL} × ${D.inW} × ${D.inH} mm`, 'design', 0]],
   tfloor: [['Trailer floor plywood', 1, `${D.inL} × ${D.inW} × ${D.floorThk} mm`, 'open', D.inL * D.inW * D.floorThk * PLY, 'thickness to measure']],
@@ -1010,10 +1029,11 @@ const BOM = {
   rails: [
     ['Linear rail HGR20', 2, `L ${D.rail.len} mm`, 'design', D.rail.len / 1000 * 2.21],
     ['Rail block HGH20CA', 4, `${D.rail.blockL} × ${D.rail.blockW} mm`, 'design', 0.3],
-    ['Block bolt', 16, 'M5', 'sug', 0, 'length depends on the upper frame']],
+    ['Block bolt', 16, 'M5', 'sug', 0, 'goes into the block through the 4 mm tube wall']],
   upperframe: [
-    ['Long tube, aluminium', 2, `${D.upperFrame.tube} × ${D.upperFrame.h} × 3, L ${D.slide.len} mm`, 'open', tubeArea(40, 40, 3) * D.slide.len * ALU, 'see the Loads tab before choosing the size'],
-    ['Cross tube, aluminium', 4, `${D.upperFrame.tube} × ${D.upperFrame.h} × 3, L ${crossLen} mm`, 'open', tubeArea(40, 40, 3) * crossLen * ALU, 'layout to decide']],
+    ['Side tube, 6060', 2, `${UF.w} × ${UF.h} × ${UF.t}, L ${UF.len} mm`, 'set', tubeArea(UF.w, UF.h, UF.t) * (UF.len - UF.w / 2) * ALU, 'one end mitred 45°'],
+    ['Rear tube, 6060', 1, `${UF.w} × ${UF.h} × ${UF.t}, L ${UF.rearLen} mm`, 'set', tubeArea(UF.w, UF.h, UF.t) * (UF.rearLen - UF.w) * ALU, 'both ends mitred 45°'],
+    ['Spacer tube, 6060', UF.spacers, `${UF.spacer} × ${UF.h} × ${UF.spacerT}, L ${UF.spacerLen} mm`, 'set', tubeArea(UF.spacer, UF.h, UF.spacerT) * UF.spacerLen * ALU, 'square ends, TIG welded to the side tubes']],
   slider: [['Sliding floor plywood', 1, `${D.slide.len} × ${D.slide.w} × ${D.slide.thk} mm`, 'design', D.slide.len * D.slide.w * D.slide.thk * PLY]],
   lock: [
     ['Locking handle with rod and pins', 1, 'Accuride DR-HAND-3', 'sug', 0],
@@ -1036,7 +1056,7 @@ const BOM = {
     ['Water tank', 1, '', 'open', 0, 'fit around the drawn space'],
     ['Pump, hoses and tap', 1, '', 'open', 0, 'model to choose']],
 };
-const STATUS = { design: 'In design', sug: 'Suggestion', open: 'Open' };
+const STATUS = { set: 'Decided', design: 'In design', sug: 'Suggestion', open: 'Open' };
 // cut list straight from the drawn kitchen panels (anything 12 to 20 mm thick that isn't a handle)
 function cutList(key) {
   const n = {};
@@ -1056,7 +1076,7 @@ function renderBom() {
   PHASES.forEach(([title, note, keys]) => {
     let rows = '';
     keys.filter(k => parts[k].show && BOM[k]).forEach(k => BOM[k].forEach(([name, q, size, st, m, extra]) => {
-      n++; kg += q * m; if (st !== 'design') open++;
+      n++; kg += q * m; if (st === 'sug' || st === 'open') open++;
       rows += `<button type="button" class="item${k === selected ? ' sel' : ''}" data-k="${k}"><span class="q">${q} ×</span>` +
         `<span>${t(name)}<small>${[size, extra && t(extra), m && (q * m).toFixed(1) + ' kg'].filter(Boolean).join(' · ')}</small></span><span class="tag ${st}">${t(STATUS[st])}</span></button>`;
       if (name === 'Kitchen plywood') rows += `<details class="cut"><summary>${t('Panels as drawn')}</summary>${CUTS.kitchen.map(([d, c]) => `<div>${c} × ${d}</div>`).join('')}</details>`;
@@ -1149,24 +1169,28 @@ for (const n of Object.keys(VIEWS)) $('v-' + n)?.addEventListener('click', () =>
 // ---------- Loads: each long tube of the upper frame is a beam on its two rail blocks ----------
 // Weights are split between the two tubes by their distance from each. An extended drawer pushes and pulls on the floor
 // through its slides, modelled as a linear pressure under the slides with the same total and centre of gravity.
-const G9 = 9.81, E_ALU = 70000, YIELD = 160, SAFETY = 1.5, C0_BLOCK = 36680, CHASSIS_Z0 = 300, REAR_LEG_Z = 190;
-const L = { kitchen: 120, fridge: 80, water: 70, person: 0, trailer: 216, tent: 60, bump: 1, profile: '40x40x3', wall: 3 };
+const G9 = 9.81, E_ALU = 70000, YIELD = 160, YIELD_WELD = 60, HAZ = 30, SAFETY = 1.5, C0_BLOCK = 36680, CHASSIS_Z0 = 300, REAR_LEG_Z = 190;
+const L = { kitchen: 120, fridge: 80, water: 70, person: 0, trailer: 216, tent: 60, bump: 1, profile: '40x60x4', wall: 3 };
 const FIELDS = [
   ['kitchen', 'Kitchen, loaded', 'kg', 0, 300], ['fridge', 'Fridge, loaded', 'kg', 0, 200], ['water', 'Water system, full', 'kg', 0, 200],
   ['person', 'Person on the floor edge', 'kg', 0, 250], ['tent', 'Roof top tent weight', 'kg', 0, 150], ['trailer', 'Empty trailer', 'kg', 50, 500],
   ['bump', 'Bump factor', '×', 1, 5], ['wall', 'Floor tube wall', 'mm', 1, 10],
 ];
-const PROFILES = ['40x40x3', '40x40x4', '60x40x3', '60x40x4', '80x40x3', '80x40x4'];   // height × width × wall
+const PROFILES = [['40x60x4', '60 × 40 × 4 flat'], ['60x40x4', '60 × 40 × 4 upright'], ['80x40x4', '80 × 40 × 4 upright']];   // height × width × wall
+// welds: rear corner and the three spacers. The heat softens the tube HAZ mm to each side; the whole section is taken as softened there.
+const WELDS = [[UF0, UF0 + UF.w], ...spacerZ.map(z => [z, z + UF.spacer])];
+const softened = z => WELDS.some(([a, b]) => z > a - HAZ && z < b + HAZ);
 function section(name) {
   const [h, w, th] = name.split('x').map(Number), I = (w * h ** 3 - (w - 2 * th) * (h - 2 * th) ** 3) / 12;
   return { h, I, W: I / (h / 2), kgmm: tubeArea(w, h, th) * ALU };
 }
-const NC = 400, dz = D.slide.len / NC, zc = i => (i + 0.5) * dz;
+const NC = 400, dz = UF.len / NC, zc = i => UF0 + (i + 0.5) * dz;
 const kgOf = k => (BOM[k] || []).reduce((s, r) => s + r[1] * r[4], 0);
+const kgSpacers = UF.spacers * tubeArea(UF.spacer, UF.h, UF.spacerT) * UF.spacerLen * ALU;
 function floorLoads(sec) {   // [kg, x, centre of gravity, contact from, contact to], z local to the sliding floor
   const on = k => parts[k].show, l = [], len = D.slide.len;
   if (on('slider')) l.push([kgOf('slider'), 0, len / 2, 0, len]);
-  if (on('upperframe')) l.push([sec.kgmm * (2 * len + 4 * crossLen), 0, len / 2, 0, len]);
+  if (on('upperframe')) l.push([sec.kgmm * (2 * UF.len - UF.w + UF.rearLen - UF.w) + kgSpacers, 0, UF0 + UF.len / 2, UF0, len]);
   if (on('lock')) l.push([3, 0, lockZ / 2, 0, lockZ]);
   if (on('kitchen')) l.push([L.kitchen, kitchenG.position.x, D.kitchen.len / 2 - S.kitchenA, 0, D.kitchen.len]);
   if (on('fridge')) l.push([L.fridge, fridgeG.position.x, D.fridge.len / 2 - S.fridgeA, 0, D.fridge.len]);
@@ -1180,7 +1204,7 @@ function solve() {
     const q = new Float64Array(NC);
     for (const [kg, x, c, a, b] of loads) {
       const w = kg * G9 * L.bump * (0.5 + s * x / (2 * D.rail.x)), len = b - a, mid = (a + b) / 2;
-      const i0 = Math.round(a / dz), i1 = Math.round(b / dz), n = i1 - i0;
+      const i0 = Math.round((a - UF0) / dz), i1 = Math.round((b - UF0) / dz), n = i1 - i0;
       for (let i = i0; i < i1; i++) q[i] += w / n * (1 + 12 * (c - mid) * (zc(i) - mid) / len ** 2);
     }
     let W = 0, Mz = 0; q.forEach((f, i) => { W += f; Mz += f * zc(i); });
@@ -1194,10 +1218,10 @@ function solve() {
     }
     const y = new Float64Array(NC); let th = 0, d = 0;
     for (let i = 0; i < NC; i++) { th += -M[i] / (E_ALU * sec.I) * dz; d += th * dz; y[i] = d; }
-    const at = z => y[Math.min(NC - 1, Math.round(z / dz))], slope = (at(zF) - at(zR)) / (zF - zR);
-    const drop = -(y[0] - at(zR) + slope * zR);           // + = rear edge goes down
+    const at = z => y[Math.min(NC - 1, Math.round((z - UF0) / dz))], slope = (at(zF) - at(zR)) / (zF - zR);
+    const drop = -(y[0] - at(zR) + slope * (zR - UF0));           // + = rear edge goes down
     const sigma = Array.from(M, v => Math.abs(v) / sec.W);
-    res.sides[s] = { RF, RR, sigma, peak: Math.max(...sigma), drop };
+    res.sides[s] = { RF, RR, sigma, peak: Math.max(...sigma.filter((_, i) => !softened(zc(i)))), weld: Math.max(...sigma.filter((_, i) => softened(zc(i)))), drop };
   }
   // floor tube + plate cantilevered behind the chassis, sharing the moment by stiffness
   const zBlock = slideZ0 - S.floorA + zR, arm = Math.max(0, CHASSIS_Z0 - zBlock);
@@ -1219,7 +1243,7 @@ function heat(u, out = new THREE.Color()) {
   for (let i = 1; i < ramp.length; i++) if (u <= ramp[i][0]) return out.copy(ramp[i - 1][1]).lerp(ramp[i][1], (u - ramp[i - 1][0]) / (ramp[i][0] - ramp[i - 1][0]));
   return out.copy(ramp[ramp.length - 1][1]);
 }
-const ALLOW = YIELD / SAFETY, heatMat = new THREE.MeshLambertMaterial({ vertexColors: true }), solidMat = longTubes[1].material;
+const ALLOW = YIELD / SAFETY, ALLOW_WELD = YIELD_WELD / SAFETY, heatMat = new THREE.MeshLambertMaterial({ vertexColors: true }), solidMat = longTubes[1].material;
 const supportMat = new THREE.MeshLambertMaterial();
 const marks = [];
 for (const s of [1, -1]) for (const i of [0, 1]) {
@@ -1237,6 +1261,8 @@ function renderLoads() {
   if (live) {
     for (const [s, n] of [[1, 'Upper frame, left tube'], [-1, 'Upper frame, right tube']])
       row(n, `${f0(r.sides[s].peak)} / ${f0(ALLOW)} MPa`, r.sides[s].peak / ALLOW, `${t('Rear edge drops')} ${r.sides[s].drop.toFixed(1)} mm`);
+    for (const [s, n] of [[1, 'Left tube, at the welds'], [-1, 'Right tube, at the welds']])
+      row(n, `${f0(r.sides[s].weld)} / ${f0(ALLOW_WELD)} MPa`, r.sides[s].weld / ALLOW_WELD);
     if (parts.floortube.show && parts.lowerframe.show) row('Tubes under the floor, behind the chassis', `${f0(r.tube)} / ${f0(ALLOW)} MPa`, r.tube / ALLOW, t('Assumes nothing supports the last 300 mm of the floor.'));
     const all = [1, -1].flatMap(s => [r.sides[s].RF, r.sides[s].RR]), max = Math.max(...all.map(Math.abs)), up = -Math.min(r.sides[1].RF, r.sides[-1].RF);
     row('Rail blocks', `${(max / 1000).toFixed(1)} / ${(C0_BLOCK / 1000).toFixed(1)} kN`, max / C0_BLOCK, up > 0 ? `${t('Front blocks are pulled up by')} ${f0(up / G9)} kg` : t('All blocks are pressed down.'));
@@ -1252,8 +1278,8 @@ function renderLoads() {
   for (const s of [1, -1]) {
     const g = longTubes[s].geometry, pos = g.attributes.position, c = new Float32Array(pos.count * 3);
     for (let i = 0; i < pos.count; i++) {
-      const j = Math.max(0, Math.min(NC - 1, Math.floor((pos.getZ(i) + D.slide.len / 2) / dz)));
-      heat(r.sides[s].sigma[j] / ALLOW, col).toArray(c, i * 3);
+      const j = Math.max(0, Math.min(NC - 1, Math.floor((pos.getZ(i) + UF.len / 2) / dz)));
+      heat(r.sides[s].sigma[j] / (softened(zc(j)) ? ALLOW_WELD : ALLOW), col).toArray(c, i * 3);
     }
     g.setAttribute('color', new THREE.BufferAttribute(c, 3));
   }
@@ -1268,7 +1294,7 @@ function renderLoads() {
   }
 }
 $('fields').innerHTML = FIELDS.map(([k, n, u, lo, hi]) => `<label class="field"><span>${t(n)} (${u})</span><input type="number" inputmode="decimal" id="l-${k}" value="${L[k]}" min="${lo}" max="${hi}" step="any"></label>`).join('') +
-  `<label class="field"><span>${t('Upper frame tube')}</span><select id="l-profile">${PROFILES.map(p => `<option value="${p}">${p.replace(/x/g, ' × ')}</option>`).join('')}</select></label>`;
+  `<label class="field"><span>${t('Upper frame tube')}</span><select id="l-profile">${PROFILES.map(([p, n]) => `<option value="${p}">${t(n)}</option>`).join('')}</select></label>`;
 $('fields').addEventListener('input', e => {
   const k = e.target.id.slice(2);
   if (k === 'profile') L.profile = e.target.value;
