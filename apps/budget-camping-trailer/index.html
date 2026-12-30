@@ -124,6 +124,44 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .viewbtns { display: flex; gap: 6px; flex-wrap: wrap; pointer-events: auto; }
 .viewbtns button { background: var(--panel); }
 
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; flex: none; }
+.tabs button { font: 600 13px var(--f-display); letter-spacing: .03em; padding: 9px 4px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+.pane { display: flex; flex-direction: column; gap: 22px; }
+.pane[hidden] { display: none; }
+input[type=range] { width: 100%; accent-color: var(--accent); margin: 4px 0 10px; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button, .bulk button { min-height: 28px; }
+.seg button { font: 500 12px var(--f-display); letter-spacing: .04em; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.hint { color: var(--muted); font-size: 12.5px; line-height: 1.4; margin: 8px 0 0; }
+.sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+.sum div { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; color: var(--muted); font-size: 12px; }
+.sum b { display: block; font: 600 19px var(--f-display); color: var(--ink); }
+.bom h3 { font: 600 13px var(--f-display); margin: 16px 0 4px; }
+.item { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-top: 1px solid var(--line); padding: 8px 0; cursor: pointer; }
+.item:hover, .item.sel { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.item .q { font-family: var(--f-mono); font-size: 12px; }
+.item small, .card small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); white-space: nowrap; align-self: start; }
+.tag.set { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); } .tag.sug { border-color: #c98a1b; } .tag.open { border-color: #c4453a; border-style: dashed; }
+.cut { margin: 0 0 8px 42px; font-size: 12px; } .cut summary { cursor: pointer; color: var(--accent); }
+.cut div { font-family: var(--f-mono); font-size: 11.5px; padding: 1px 0; }
+.field { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 0; }
+.field input, .field select { font: 16px var(--f-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; }
+.field input { width: 84px; text-align: right; }
+.check { border-top: 1px solid var(--line); padding: 9px 0; }
+.check .top { display: flex; justify-content: space-between; gap: 10px; }
+.check b { font-weight: 500; } .check .top span { font-family: var(--f-mono); font-size: 12px; text-align: right; }
+.check small { color: var(--muted); font-size: 12px; line-height: 1.35; display: block; }
+.bar { height: 5px; border-radius: 3px; background: var(--line); margin: 6px 0; overflow: hidden; } .bar i { display: block; height: 100%; }
+.card { position: absolute; top: 12px; left: 12px; width: min(290px, calc(100% - 24px)); max-height: 55%; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+.card[hidden] { display: none; }
+.card h3 { margin: 0 24px 2px 0; font: 600 15px var(--f-display); } .card p { margin: 8px 0 0; line-height: 1.3; }
+.card button { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border: 0; background: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+.lbl { position: absolute; left: 0; top: 0; pointer-events: none; font: 500 12px var(--f-mono); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; white-space: nowrap; }
+.lbl[hidden] { display: none; }
+
 @media (max-width: 760px) {
   .app { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 46%); }
   .bay { grid-row: 1; }
@@ -143,6 +181,23 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       <h1>Budget Camping Trailer Build</h1>
       <p>TPV KT-EU2 · inner 2100 × 1075 × 675 mm</p>
     </header>
+
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="build" aria-selected="true">Build</button>
+      <button type="button" role="tab" data-tab="bom" aria-selected="false">Parts list</button>
+      <button type="button" role="tab" data-tab="loads" aria-selected="false">Loads</button>
+    </div>
+
+    <div class="pane" id="pane-build">
+    <section>
+      <h2>Explode</h2>
+      <input type="range" id="explode" min="0" max="100" value="0" aria-label="Explode">
+      <div class="seg" id="explode-scope">
+        <button type="button" data-v="shown" aria-pressed="true">Shown parts</button>
+        <button type="button" data-v="selected" aria-pressed="false">Selected part</button>
+      </div>
+      <p class="hint" id="explode-hint"></p>
+    </section>
 
     <section>
       <h2>Movement</h2>
@@ -176,9 +231,41 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       <div class="phasepick" id="phasefocus"><span>Focus phase</span></div>
       <div class="parts" id="parts"></div>
     </section>
+    </div>
+
+    <div class="pane" id="pane-bom" hidden>
+      <section>
+        <h2>Parts list <span class="bulk"><button type="button" id="b-csv">Copy as CSV</button></span></h2>
+        <div class="sum" id="bom-sum"></div>
+        <p class="hint">Lists the parts that are shown. Pick a build phase on the Build tab to narrow it.</p>
+        <div class="bom" id="bom"></div>
+      </section>
+    </div>
+
+    <div class="pane" id="pane-loads" hidden>
+      <section>
+        <h2>Position</h2>
+        <div class="seg" id="poses">
+          <button type="button" data-v="">Closed</button>
+          <button type="button" data-v="floor">Floor out</button>
+          <button type="button" data-v="kitchen,fridge">Drawers out</button>
+          <button type="button" data-v="floor,kitchen,fridge">Everything out</button>
+        </div>
+      </section>
+      <section>
+        <h2>Checks</h2>
+        <div id="checks"></div>
+      </section>
+      <section>
+        <h2>Assumptions</h2>
+        <div id="fields"></div>
+        <p class="hint">Hidden parts carry no weight, so the build phase changes the result. The tubes are checked as 6060-T66 with a 1.5 safety factor on yield: 160 MPa in the plain tube and 60 MPa within 30 mm of a weld. The plywood is not counted as helping. This is a hand calculation for comparing options, not a structural approval.</p>
+      </section>
+    </div>
   </aside>
 
   <main class="bay" id="bay">
+    <div class="card" id="card" hidden></div>
     <div class="hud">
       <span class="tip">Drag to orbit · scroll to zoom · right-drag to pan</span>
       <span class="viewbtns">
@@ -207,9 +294,10 @@ const D = {
   axleZ: 1010, wheelR: 273, wheelW: 155, wheelX: 655,
   slide: { len: 1990, w: 1035, thk: 18, travel: 800, frontGap: 10 },  // frontGap = space to front wall; rest is left at the door for the handle
   lowerFrame: { thk: 15 },                 // aluminium, bolted through the trailer floor together with the rails
-  floorTube: 30,                           // 30 × 30 aluminium square tube under the trailer floor, below each rail
   rail: { x: 260, len: 2000, w: 20, h: 17.5, blockL: 77.5, blockW: 44, blockH: 30 },  // HGR20 rail + HGH20CA block; blockH = rail bottom to block top
-  upperFrame: { h: 40, tube: 40 },         // aluminium, ties the 4 blocks together, plywood on top
+  // welded 6060 aluminium, ties the 4 blocks together, plywood on top. Side tubes and rear tube 60 × 40 × 4 lying flat, mitred 45° at
+  // the rear corners; 3 spacers 40 × 40 × 3 butted between the sides, the front one ending frontInset from the front ends, equal gaps.
+  upperFrame: { h: 40, w: 60, t: 4, len: 2000, rearLen: 580, spacer: 40, spacerT: 3, spacerLen: 460, spacers: 3, frontInset: 100 },
   kitchen: { len: 1200, w: 415, h: 550, stoveLen: 700, bottleLen: 200, bottleTravel: 320, stoveY: 930, drawerY: 110, drawerTravel: 300, boardTravel: 300, flapHingeY: 950, openSide: 1 },
   // left. stoveY = stove standing surface above ground. drawerY = side drawer bottom above kitchen bottom (clears slides).
   // flapHingeY = height above ground of the front table's hinge (= table height when open).
@@ -284,10 +372,11 @@ defPart('tent', 'Roof top tent', '#d9c7e8', '1600 × 1200 × 400 · closed');
 defPart('struts', 'Gas struts', '#7b848a', '2 per side, A-frame');
 defPart('door', 'Rear door', '#c5dbf0', 'right hinge');
 defPart('legs', 'Support legs', '#8e9ba3', '4 × telescopic, on side walls');
-defPart('floortube', 'Floor tubes', '#8fa0ab', '2 × 30 × 30 aluminium under the floor · rails bolt through into them');
 defPart('lowerframe', 'Lower frame', '#c2c8cd', '15 mm aluminium plate under each rail · bolted through the floor');
 defPart('rails', 'Linear rails', '#7f8a91', '2 × HGR20 2000 mm · 2 HGH20CA blocks each');
-defPart('upperframe', 'Upper frame', '#b4c3cc', '40 mm aluminium · ties the 4 blocks · shape TBD');
+defPart('upperframe', 'Upper frame', '#b4c3cc', '6060 aluminium, TIG welded · 60 × 40 × 4 sides and rear, 3 spacers 40 × 40 × 3');
+defPart('floorlegs', 'Fold-down legs', '#c08a4a', '2, under the rear corners of the sliding floor · down when it is out');
+defPart('pads', 'Rear sliding pads', '#6d5aa8', '2 plastic blocks on the flat bars · carry the frame when the floor is in');
 defPart('slider', 'Sliding floor', '#f1d59c', '1990 × 1035 plywood · travel 800');
 defPart('lock', 'Locking handle', '#d0574b', 'handle, rod, side pins · L brackets, open + closed holes');
 defPart('kitchen', 'Kitchen drawer', '#b3dfc2', '1200 × 415 × 550 · stove 700, bottles 200, box 300 · left');
@@ -375,6 +464,7 @@ function updateStruts() {
     st.rod.scale.set(1, st.rodLen, 1);
     st.body.position.copy(st.lower).addScaledVector(dir, st.bodyLen / 2);
     st.rod.position.copy(st.lower).addScaledVector(dir, len - st.rodLen / 2);
+    if (st.off) { st.body.position.add(st.off); st.rod.position.add(st.off); }
   }
 }
 
@@ -402,34 +492,59 @@ for (const s of [1, -1]) for (const z of [190, D.inL - 170]) {
 // Lower frame (fixed) carries the rails. Each rail has 2 blocks: the front one as far forward as the rail
 // allows, the rear one 800 mm from the rail's rear end so it is still fully on the rail when the floor is out.
 // The upper frame ties the 4 blocks together and runs to the floor's rear edge; the plywood sits on it.
-// Lower frame is just a plate under each rail; the rail bolts through plate and trailer floor into a
-// 30 × 30 square tube under the floor. Upper frame shape is a placeholder.
+// Lower frame is just a plate under each rail; the rail bolts through plate and trailer floor,
+// with large washers under the plywood. The upper frame is welded.
 const floorG = new THREE.Group(); scene.add(floorG);
-const sw = D.slide.w / 2, RL = D.rail, UT = D.upperFrame.tube;
+const longTubes = {};
+const sw = D.slide.w / 2, RL = D.rail, UF = D.upperFrame;
+const UF0 = D.slide.len - UF.len;                       // rear end of the frame (floor-local): 2000 mm frame under a 1990 mm floor, flush at the front
+const spGap = (UF.len - UF.frontInset - UF.w - UF.spacers * UF.spacer) / UF.spacers;
+const spacerZ = Array.from({ length: UF.spacers }, (_, i) => UF0 + UF.w + (i + 1) * spGap + i * UF.spacer);   // rear edge of each spacer
+// tube with its ends cut at 45°: pulls the vertices on the inner side in by the tube width
+function mitre(geo, axis, inner, ends) {
+  const p = geo.attributes.position, half = geo.parameters[axis === 'Z' ? 'depth' : 'width'] / 2, lim = half - UF.w;
+  for (let i = 0; i < p.count; i++) {
+    if (!inner(p, i)) continue;
+    const v = p['get' + axis](i);
+    if (v < -lim && ends[0]) p['set' + axis](i, -lim); else if (v > lim && ends[1]) p['set' + axis](i, lim);
+  }
+  geo.computeVertexNormals(); return geo;
+}
 const railZ1 = D.inL - D.slide.frontGap, railZ0 = railZ1 - RL.len;   // rails against the front wall
 const blockZ = [railZ1 - RL.blockL / 2, railZ0 + RL.blockL / 2 + D.slide.travel].map(z => z - slideZ0);  // front, rear (floor-local)
 const lockZ = blockZ[1] + 90, lockY = (yUF + yPly) / 2;   // lock box just in front of the rear block cross member
-const BRK = { gap: 30, t: 5, foot: 28 };                // L bracket: vertical leg outboard of the upper frame
+const BRK = { gap: UF.w / 2 + 5, t: 5, foot: 25 };                // L bracket: vertical leg outboard of the upper frame
 for (const s of [1, -1]) {
   const xr = s * RL.x;
-  box('floortube', scene, xr - D.floorTube / 2, xr + D.floorTube / 2, D.floorY - D.floorThk - D.floorTube, D.floorY - D.floorThk, railZ0, railZ1);   // tube under the floor
   box('lowerframe', scene, s * (RL.x - 40), s * (RL.x + 60), D.floorY, yLF, railZ0, railZ1);          // plate under the rail
   box('rails', scene, xr - RL.w / 2, xr + RL.w / 2, yLF, yLF + RL.h, railZ0, railZ1);                 // rail
   for (const bz of blockZ)
     box('rails', floorG, xr - RL.blockW / 2, xr + RL.blockW / 2, yLF + 5, yUF, bz - RL.blockL / 2, bz + RL.blockL / 2, { color: '#4f585e' });
-  box('upperframe', floorG, xr - UT / 2, xr + UT / 2, yUF, yPly, 0, D.slide.len);                     // tube over the blocks
+  longTubes[s] = addMesh('upperframe', mitre(new THREE.BoxGeometry(UF.w, UF.h, UF.len, 1, 1, 100), 'Z', (p, i) => p.getX(i) * s < 0, [1, 0]),
+    floorG, [xr, yUF + UF.h / 2, UF0 + UF.len / 2]);   // side tube over the blocks, segmented for the stress colours
 }
-for (const z of [0, blockZ[1] - UT / 2, blockZ[0] - UT / 2, D.slide.len - UT])
-  box('upperframe', floorG, -(RL.x - UT / 2), RL.x - UT / 2, yUF, yPly, z, z + UT);                   // cross tubes
+addMesh('upperframe', mitre(new THREE.BoxGeometry(UF.rearLen, UF.h, UF.w), 'X', (p, i) => p.getZ(i) > 0, [1, 1]), floorG, [0, yUF + UF.h / 2, UF0 + UF.w / 2]);   // rear tube
+for (const z of spacerZ) box('upperframe', floorG, -UF.spacerLen / 2, UF.spacerLen / 2, yUF, yPly, z, z + UF.spacer);
+// Supports under the rear tube: legs fold down once the floor is out, pads on the trailer floor carry it when it is parked.
+// The pads stand on the flat bars, in the 18 mm strip between the bar's inner edge and the blocks' path.
+const PROP = { z: UF0 + UF.w / 2, legX: 150, padX: RL.x - RL.blockW / 2 - 10.5, h: yUF - 17 };
+const floorLegs = [];
+for (const s of [1, -1]) {
+  const g = new THREE.Group(); g.position.set(s * PROP.legX, PROP.h, PROP.z); floorG.add(g); floorLegs.push(g);
+  box('floorlegs', g, -12.5, 12.5, -12.5, 12.5, -12, PROP.h - 10);                         // folded: points forward under the frame
+  box('floorlegs', g, -17, 17, -17, 17, PROP.h - 10, PROP.h);                              // foot
+  for (const x of [-18, 13]) box('floorlegs', g, x, x + 5, -14, 17, -15, 15, { color: shade('#c08a4a', 0.7) });   // hinge plates
+  box('pads', scene, s * (PROP.padX - 7.5), s * (PROP.padX + 7.5), yLF, yUF, slideZ0 + PROP.z - 40, slideZ0 + PROP.z + 40);
+}
 box('slider', floorG, -sw, sw, yPly, FT, 0, D.slide.len);
 
 // Locking handle (Accuride DR-HAND-3 style): handle on the rear cross tube, centre rod forward to the lock box,
 // which pushes 2 pins out sideways through the frame tubes into holes in the L brackets (closed + open).
 {
   const k = 'lock', y = lockY;
-  box(k, floorG, -210, 210, y - 14, y + 14, -42, -28, { color: '#2b2f33' });                          // grip
-  for (const sx of [-1, 1]) box(k, floorG, sx * 210, sx * 185, y - 14, y + 14, -28, 0, { color: '#2b2f33' });   // standoffs
-  box(k, floorG, -14, 14, y - 10, y + 10, -50, -28);                                                 // release button
+  box(k, floorG, -210, 210, y - 14, y + 14, UF0 - 42, UF0 - 28, { color: '#2b2f33' });                          // grip
+  for (const sx of [-1, 1]) box(k, floorG, sx * 210, sx * 185, y - 14, y + 14, UF0 - 28, UF0, { color: '#2b2f33' });   // standoffs
+  box(k, floorG, -14, 14, y - 10, y + 10, UF0 - 50, UF0 - 28);                                                 // release button
   addMesh(k, new THREE.CylinderGeometry(4, 4, lockZ, 10).rotateX(Math.PI / 2), floorG, [0, y, lockZ / 2], { noEdges: true, color: '#c9d0d5' });   // rod
   box(k, floorG, -200, 200, y - 12, y + 12, lockZ - 15, lockZ + 15, { color: '#c9d0d5' });           // lock box
   for (const s of [1, -1]) {
@@ -591,13 +706,14 @@ function styleEdges(p) {
   const dark = isDark();
   p.edges.forEach(e => {
     const b = e.userData.base;
-    e.color.copy(b).multiplyScalar(p.wire ? (dark ? 1.15 : 0.5) : 0.55);
-    e.opacity = p.wire ? 0.95 : 0.7;
+    e.color.copy(b).multiplyScalar(p.wire || p.ghost ? (dark ? 1.15 : 0.5) : 0.55);
+    e.opacity = p.ghost ? 0.3 : p.wire ? 0.95 : 0.7;
   });
 }
 function applyPart(p) {
   p.mats.forEach(m => {
-    m.transparent = p.wire; m.opacity = p.wire ? 0.07 : 1; m.depthWrite = !p.wire; m.needsUpdate = true;
+    const see = p.wire || p.ghost;
+    m.transparent = see; m.opacity = see ? (p.ghost ? 0.04 : 0.07) : 1; m.depthWrite = !see; m.needsUpdate = true;
   });
   p.meshes.forEach(m => { m.visible = p.show; });
   styleEdges(p);
@@ -608,6 +724,8 @@ const S = { floor: false, floorA: 0, kitchen: false, kitchenA: 0, fridge: false,
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function applyPositions() {
   floorG.position.z = slideZ0 - S.floorA;
+  const legDown = THREE.MathUtils.clamp((S.floorA - D.slide.travel + 100) / 100, 0, 1);   // legs swing down over the last 100 mm
+  floorLegs.forEach(g => { g.rotation.x = legDown * Math.PI / 2; });
   kitchenG.position.z = -S.kitchenA;
   fridgeG.position.z = -S.fridgeA;
   kitchenMids.forEach(g => { g.position.z = -S.kitchenA / 2; });
@@ -629,10 +747,12 @@ const tLegs = document.getElementById('t-legs');
 tLegs.addEventListener('change', () => { S.legs = tLegs.checked; });
 S.legs = tLegs.checked;
 
+let partsChanged = () => {};   // set once the explode / parts list / loads code below is ready
+
 // parts list, grouped by build phase
 const PHASES = [
   ['Phase 0', 'trailer + roof top tent', ['chassis', 'body', 'tfloor', 'lid', 'tent', 'struts', 'door', 'legs']],
-  ['Phase 1', 'sliding floor', ['floortube', 'lowerframe', 'rails', 'upperframe', 'slider', 'lock']],
+  ['Phase 1', 'sliding floor', ['lowerframe', 'rails', 'upperframe', 'slider', 'lock', 'floorlegs', 'pads']],
   ['Phase 2', 'sliding drawers', ['kitchen', 'stove', 'fridge', 'slides']],
   ['Phase 3', 'water system box', ['tank']],
 ];
@@ -663,7 +783,7 @@ function addPartRow(k, list) {
     `<label class="chip">Show<input type="checkbox" id="v-${k}" checked></label>`;
   list.appendChild(row);
   const w = row.querySelector('#w-' + k), v = row.querySelector('#v-' + k);
-  const sync = () => { p.wire = w.checked; p.show = v.checked; row.classList.toggle('off', !p.show); applyPart(p); };
+  const sync = () => { p.wire = w.checked; p.show = v.checked; row.classList.toggle('off', !p.show); applyPart(p); partsChanged(); };
   w.addEventListener('change', sync); v.addEventListener('change', sync); sync();
 }
 // build phase picker: shows every part up to and including the chosen phase
@@ -729,7 +849,10 @@ setView('rear');
 // <phases>: build phase × focus phase. <flipped>: checkboxes that differ from what the phases (parts) or the page (switches)
 // imply, by index in page order, so adding or reordering checkboxes changes what older links mean (max 64 checkboxes).
 const rail = document.querySelector('.rail');
-const boxes = [...rail.querySelectorAll('input[type=checkbox]')];
+const ADDED = ['w-floorlegs', 'v-floorlegs', 'w-pads', 'v-pads'];   // added after links were shared: kept last so older links still work
+const boxes = [...rail.querySelectorAll('input[type=checkbox]')].filter(el => !ADDED.includes(el.id)).concat(ADDED.map(id => document.getElementById(id)));
+const goneBox = i => Object.assign(document.createElement('input'), { type: 'checkbox', id: 'gone-' + i });   // stand-ins for a removed part (floor tubes)
+boxes.splice(boxes.findIndex(el => el.id === 'w-lowerframe'), 0, goneBox(0), goneBox(1));
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const phaseOf = {};
 PHASES.forEach(([, , keys], i) => keys.forEach(k => { phaseOf[k] = i; }));
@@ -772,6 +895,60 @@ rail.addEventListener('change', queueSave);
 rail.addEventListener('click', queueSave);
 
 // ---------- Slovenian UI when the browser's preferred language is Slovenian ----------
+const SL_EXTRA = {
+  'Build': 'Gradnja', 'Parts list': 'Seznam delov', 'Loads': 'Obremenitve', 'Explode': 'Razstavi',
+  'Shown parts': 'Prikazani deli', 'Selected part': 'Izbrani del', 'Copy as CSV': 'Kopiraj kot CSV', 'Copied': 'Kopirano', 'Could not copy': 'Kopiranje ni uspelo',
+  'Lists the parts that are shown. Pick a build phase on the Build tab to narrow it.': 'Našteti so prikazani deli. Za krajši seznam izberi fazo na zavihku Gradnja.',
+  'Position': 'Položaj', 'Closed': 'Zaprto', 'Floor out': 'Dno ven', 'Drawers out': 'Predali ven', 'Everything out': 'Vse ven',
+  'Checks': 'Preverjanja', 'Assumptions': 'Predpostavke',
+  'Hidden parts carry no weight, so the build phase changes the result. The tubes are checked as 6060-T66 with a 1.5 safety factor on yield: 160 MPa in the plain tube and 60 MPa within 30 mm of a weld. The plywood is not counted as helping. This is a hand calculation for comparing options, not a structural approval.':
+    'Skriti deli nimajo teže, zato faza gradnje spremeni rezultat. Cevi so preverjene kot 6060-T66 z varnostnim faktorjem 1,5 na mejo tečenja: 160 MPa v cevi in 60 MPa do 30 mm od zvara. Pomoč vezane plošče ni upoštevana. To je ročni izračun za primerjavo možnosti, ne statična potrditev.',
+  'Separates every part that is shown.': 'Loči vse prikazane dele.',
+  'Click a part in the model, then take it apart here.': 'Klikni del v modelu in ga tu razstavi.',
+  'Taking apart:': 'Razstavljam:',
+  'items': 'postavk', 'known weight': 'znana teža', 'to decide': 'za odločiti',
+  'In design': 'V načrtu', 'Suggestion': 'Predlog', 'Open': 'Odprto',
+  'Panels as drawn': 'Plošče po modelu', 'Close': 'Zapri',
+  'Kitchen, loaded': 'Kuhinja, polna', 'Fridge, loaded': 'Hladilnik, poln', 'Water system, full': 'Vodni sistem, poln',
+  'Person on the floor edge': 'Oseba na robu dna', 'Empty trailer': 'Prazna prikolica', 'Roof top tent weight': 'Teža šotora',
+  'Bump factor': 'Faktor sunkov', 'Upper frame tube': 'Cev zgornjega okvira',
+  'Upper frame, left tube': 'Zgornji okvir, leva cev', 'Upper frame, right tube': 'Zgornji okvir, desna cev',
+  'Left tube, at the welds': 'Leva cev, ob zvarih', 'Right tube, at the welds': 'Desna cev, ob zvarih',
+  '60 × 40 × 4 flat': '60 × 40 × 4 ležeča', '60 × 40 × 4 upright': '60 × 40 × 4 pokončna', '80 × 40 × 4 upright': '80 × 40 × 4 pokončna',
+  'Fold-down legs': 'Zložljive noge', '2, under the rear corners of the sliding floor · down when it is out': '2, pod zadnjima vogaloma izvlečnega dna · spuščeni, ko je dno zunaj',
+  'Rear sliding pads': 'Zadnji drsni podpori', '2 plastic blocks on the flat bars · carry the frame when the floor is in': '2 plastična bloka na ploščatih profilih · nosita okvir, ko je dno notri',
+  'Fold-down leg with adjustable foot': 'Zložljiva noga z nastavljivo stopalko', 'hinged under the rear tube, 150 mm from the middle': 'na tečaju pod zadnjo cevjo, 150 mm od sredine',
+  'Sliding pad, PE-HD or PE 1000': 'Drsna podpora, PE-HD ali PE 1000', 'set to just touch the rear tube when the floor is in': 'nastavi, da se zadnje cevi ravno dotika, ko je dno notri',
+  'over the fold-down legs': 'čez zložljivi nogi', 'Rear tube on the fold-down legs': 'Zadnja cev na zložljivih nogah', 'Rear tube on the pads': 'Zadnja cev na drsnih podporah',
+  'They carry': 'Nosita', 'Hide them on the Build tab to compare.': 'Za primerjavo ju skrij na zavihku Gradnja.',
+  'Rear edge drops': 'Zadnji rob se povesi',
+  'Flat bars under the rails, behind the chassis': 'Ploščata profila pod vodili, za podvozjem',
+  'Assumes nothing supports the last 300 mm of the floor.': 'Predpostavlja, da zadnjih 300 mm dna ni podprtih.',
+  'Rail blocks': 'Vozički vodil', 'Strongest upward pull on a block:': 'Največji poteg vozička navzgor:', 'All blocks are pressed down.': 'Vsi vozički so obremenjeni navzdol.',
+  'Tipping backwards': 'Prevračanje nazaj', 'over the rear legs': 'čez zadnji nogi', 'over the axle, not hitched': 'čez os, brez vozila',
+  'Holding moment is': 'Zadrževalni moment je', 'times the tipping moment. Aim for 1.5 or more.': '-kratnik prevračalnega. Ciljaj na vsaj 1,5.',
+  'Nothing pulls it backwards.': 'Nič je ne vleče nazaj.',
+  'Total weight': 'Skupna teža', 'of the 750 kg limit': 'od meje 750 kg',
+  'The upper frame is hidden, so there is no sliding floor to check.': 'Zgornji okvir je skrit, zato ni izvlečnega dna za preverjanje.',
+  'Drawer slides must carry': 'Vodila predalov morajo nositi', 'kitchen': 'kuhinja', 'fridge': 'hladilnik', 'per pair, fully extended': 'na par, povsem izvlečena',
+  'TPV KT-EU2 box trailer': 'Prikolica TPV KT-EU2', 'Trailer floor plywood': 'Vezana plošča dna prikolice', 'Gas strut': 'Plinska vzmet', 'Support leg with clamp': 'Podporna noga z objemko',
+  'Large washer': 'Velika podložka', '25 to 30 mm across, under the plywood': 'premer 25 do 30 mm, pod vezano ploščo',
+  'Flat bar, aluminium': 'Ploščati profil, aluminij', 'Rail bolt with lock nut': 'Vijak vodila s samovarovalno matico',
+  'Linear rail HGR20': 'Linearno vodilo HGR20', 'Rail block HGH20CA': 'Voziček HGH20CA', 'Block bolt': 'Vijak vozička',
+  'Side tube, 6060': 'Stranska cev, 6060', 'Rear tube, 6060': 'Zadnja cev, 6060', 'Spacer tube, 6060': 'Prečna cev, 6060', 'Decided': 'Izbrano',
+  'one end mitred 45°': 'en konec rezan pod 45°', 'both ends mitred 45°': 'oba konca rezana pod 45°', 'square ends, TIG welded to the side tubes': 'ravno odrezana, TIG varjena na stranski cevi',
+  'Sliding floor plywood': 'Vezana plošča izvlečnega dna',
+  'Locking handle with rod and pins': 'Ročaj z zaklepom, palico in zatičema', 'L bracket': 'L nosilec', 'Kitchen plywood': 'Vezana plošča za kuhinjo',
+  'Side drawer slides, pair': 'Vodila stranskega predala, par', 'Bottle drawer slides, pair': 'Vodila predala za steklenice, par', 'Table hinge': 'Tečaj mizice',
+  '2-burner stove': 'Kuhalnik z 2 gorilnikoma', 'Fridge tray': 'Pladenj hladilnika', 'Chest fridge': 'Prenosni hladilnik',
+  'Kitchen slides, pair': 'Vodila kuhinje, par', 'Fridge slides, pair': 'Vodila hladilnika, par', 'Mounting board': 'Montažna deska',
+  'Water tank': 'Rezervoar za vodo', 'Pump, hoses and tap': 'Črpalka, cevi in pipa', 'Water system box': 'Škatla vodnega sistema',
+  'thickness to measure': 'debelino je treba izmeriti', 'force depends on tent weight': 'sila je odvisna od teže šotora', 'model to choose': 'model še ni izbran',
+  'one per rail hole; length covers rail, plate, floor, washer and nut': 'eden na luknjo vodila; dolžina čez vodilo, ploščo, dno, podložko in matico',
+  'goes into the block through the 4 mm tube wall': 'gre v voziček skozi 4 mm steno cevi',
+  'fit around the drawn space': 'prilagodi narisanemu prostoru', 'layout to decide': 'razporeditev še ni določena',
+  'full extension, 300 mm travel': 'polni izvlek, hod 300 mm', 'full extension, 320 mm travel': 'polni izvlek, hod 320 mm',
+};
 const SL_TEXT = {
   'Budget Camping Trailer Build': 'Prikolica za kampiranje',
   'TPV KT-EU2 · inner 2100 × 1075 × 675 mm': 'TPV KT-EU2 · notranjost 2100 × 1075 × 675 mm',
@@ -822,13 +999,11 @@ const SL_TEXT = {
   'Support legs': 'Podporne noge',
   '4 × telescopic, on side walls': '4 × teleskopske, na stranskih stenah',
   'Lower frame': 'Spodnji okvir',
-  'Floor tubes': 'Cevi pod dnom',
-  '2 × 30 × 30 aluminium under the floor · rails bolt through into them': '2 × 30 × 30 aluminij pod dnom · vodila privijačena skozi dno vanje',
   '15 mm aluminium plate under each rail · bolted through the floor': '15 mm aluminijasta plošča pod vsakim vodilom · privijačena skozi dno',
   'Linear rails': 'Linearna vodila',
   '2 × HGR20 2000 mm · 2 HGH20CA blocks each': '2 × HGR20 2000 mm · po 2 vozička HGH20CA',
   'Upper frame': 'Zgornji okvir',
-  '40 mm aluminium · ties the 4 blocks · shape TBD': '40 mm aluminij · povezuje 4 vozičke · oblika še odprta',
+  '6060 aluminium, TIG welded · 60 × 40 × 4 sides and rear, 3 spacers 40 × 40 × 3': 'aluminij 6060, TIG varjen · stranici in zadaj 60 × 40 × 4, 3 prečke 40 × 40 × 3',
   'Locking handle': 'Ročaj z zaklepom',
   'handle, rod, side pins · L brackets, open + closed holes': 'ročaj, palica, stranska zatiča · L nosilca z luknjama za odprto + zaprto',
   '1990 × 1035 plywood · travel 800': '1990 × 1035 vezana plošča · hod 800',
@@ -842,6 +1017,7 @@ const SL_TEXT = {
   'Water system': 'Vodni sistem',
   'tank, pump & plumbing · 1035 × 250 × 550': 'rezervoar, črpalka in napeljava · 1035 × 250 × 550',
 };
+Object.assign(SL_TEXT, SL_EXTRA);
 if ((navigator.languages?.[0] || navigator.language || '').toLowerCase().startsWith('sl')) {
   document.documentElement.lang = 'sl';
   document.title = document.title.replace('Budget Camping Trailer Build', SL_TEXT['Budget Camping Trailer Build']);
@@ -851,6 +1027,363 @@ if ((navigator.languages?.[0] || navigator.language || '').toLowerCase().startsW
     if (SL_TEXT[key]) n.nodeValue = n.nodeValue.replace(key, SL_TEXT[key]);
   }
 }
+
+// ---------- Parts list data ----------
+// Per part: [name, qty, size, status, kg each (0 = not known), note]. Sizes come from D, so they follow the model.
+// status: 'set' = decided, 'design' = named or dimensioned in this model, 'sug' = a suggestion, 'open' = still to choose.
+const t = s => (document.documentElement.lang === 'sl' && SL_TEXT[s]) || s;
+const ALU = 2.7e-6, PLY = 0.65e-6;                                   // kg/mm³
+const railHoles = Math.floor((D.rail.len - 40) / 60) + 1;            // HGR20: 60 mm pitch, 20 mm from the end
+const tubeArea = (w, h, th) => w * h - (w - 2 * th) * (h - 2 * th);
+const BOLT = Math.ceil((9 + D.lowerFrame.thk + D.floorThk + 8) / 5) * 5;   // 9 = rail under the bolt head, 8 = washer and lock nut
+const BOM = {
+  chassis: [['TPV KT-EU2 box trailer', 1, `${D.inL} × ${D.inW} × ${D.inH} mm`, 'design', 0]],
+  tfloor: [['Trailer floor plywood', 1, `${D.inL} × ${D.inW} × ${D.floorThk} mm`, 'open', D.inL * D.inW * D.floorThk * PLY, 'thickness to measure']],
+  tent: [['Roof top tent', 1, `${D.tent.len} × ${D.tent.w} × ${D.tent.h} mm`, 'open', 0, 'model to choose']],
+  struts: [['Gas strut', 4, '', 'open', 0, 'force depends on tent weight']],
+  legs: [['Support leg with clamp', 4, '40 × 40 mm', 'open', 0, 'model to choose']],
+  lowerframe: [['Flat bar, aluminium', 2, `100 × ${D.lowerFrame.thk}, L ${D.rail.len} mm`, 'design', 100 * D.lowerFrame.thk * D.rail.len * ALU]],
+  rails: [
+    ['Linear rail HGR20', 2, `L ${D.rail.len} mm`, 'design', D.rail.len / 1000 * 2.21],
+    ['Rail block HGH20CA', 4, `${D.rail.blockL} × ${D.rail.blockW} mm`, 'design', 0.3],
+    ['Rail bolt with lock nut', 2 * railHoles, `M5 × ${BOLT}`, 'sug', 0, 'one per rail hole; length covers rail, plate, floor, washer and nut'],
+    ['Large washer', 2 * railHoles, 'M5', 'set', 0, '25 to 30 mm across, under the plywood'],
+    ['Block bolt', 16, 'M5', 'sug', 0, 'goes into the block through the 4 mm tube wall']],
+  upperframe: [
+    ['Side tube, 6060', 2, `${UF.w} × ${UF.h} × ${UF.t}, L ${UF.len} mm`, 'set', tubeArea(UF.w, UF.h, UF.t) * (UF.len - UF.w / 2) * ALU, 'one end mitred 45°'],
+    ['Rear tube, 6060', 1, `${UF.w} × ${UF.h} × ${UF.t}, L ${UF.rearLen} mm`, 'set', tubeArea(UF.w, UF.h, UF.t) * (UF.rearLen - UF.w) * ALU, 'both ends mitred 45°'],
+    ['Spacer tube, 6060', UF.spacers, `${UF.spacer} × ${UF.h} × ${UF.spacerT}, L ${UF.spacerLen} mm`, 'set', tubeArea(UF.spacer, UF.h, UF.spacerT) * UF.spacerLen * ALU, 'square ends, TIG welded to the side tubes']],
+  floorlegs: [['Fold-down leg with adjustable foot', 2, `L ${PROP.h} mm`, 'sug', 0, 'hinged under the rear tube, 150 mm from the middle']],
+  pads: [['Sliding pad, PE-HD or PE 1000', 2, `80 × 15 × ${yUF - yLF} mm`, 'sug', 0, 'set to just touch the rear tube when the floor is in']],
+  slider: [['Sliding floor plywood', 1, `${D.slide.len} × ${D.slide.w} × ${D.slide.thk} mm`, 'design', D.slide.len * D.slide.w * D.slide.thk * PLY]],
+  lock: [
+    ['Locking handle with rod and pins', 1, 'Accuride DR-HAND-3', 'sug', 0],
+    ['L bracket', 2, `${BRK.foot} × ${Math.round(lockY + 14 - yLF)} × ${BRK.t}, L ${D.slide.travel + 80} mm`, 'sug', (BRK.foot + lockY + 14 - yLF - BRK.t) * BRK.t * (D.slide.travel + 80) * ALU]],
+  kitchen: [
+    ['Kitchen plywood', 1, '15 mm', 'design', 0],
+    ['Side drawer slides, pair', 1, '', 'open', 0, 'full extension, 300 mm travel'],
+    ['Bottle drawer slides, pair', 1, '', 'open', 0, 'full extension, 320 mm travel'],
+    ['Table hinge', 2, '', 'open', 0]],
+  stove: [['2-burner stove', 1, '550 × 300 mm', 'open', 0, 'model to choose']],
+  fridge: [
+    ['Fridge tray', 1, `${D.fridge.len - 20} × ${D.fridge.w} × 25 mm`, 'design', 0],
+    ['Chest fridge', 1, '700 × 480 × 470 mm', 'open', 0, 'model to choose']],
+  slides: [
+    ['Kitchen slides, pair', 1, `L ${D.kitchen.len} mm, ${SL.thk} × ${SL.h}`, 'open', 0, 'model to choose'],
+    ['Fridge slides, pair', 1, `L ${D.fridge.len} mm, ${SL.thk} × ${SL.h}`, 'open', 0, 'model to choose'],
+    ['Mounting board', 2, `${D.kitchen.len} × 100 × ${SL.board} mm`, 'design', D.kitchen.len * 100 * SL.board * PLY]],
+  tank: [
+    ['Water system box', 1, `${D.tank.w} × ${D.tank.d} × ${D.tank.h} mm`, 'design', 0],
+    ['Water tank', 1, '', 'open', 0, 'fit around the drawn space'],
+    ['Pump, hoses and tap', 1, '', 'open', 0, 'model to choose']],
+};
+const STATUS = { set: 'Decided', design: 'In design', sug: 'Suggestion', open: 'Open' };
+// cut list straight from the drawn kitchen panels (anything 12 to 20 mm thick that isn't a handle)
+function cutList(key) {
+  const n = {};
+  parts[key].meshes.forEach(m => {
+    const g = m.geometry.parameters, d = [g.width, g.height, g.depth].map(Math.round).sort((a, b) => b - a);
+    if (m.material === parts[key].cache[HANDLE]?.[0] || d[2] < 12 || d[2] > 20 || d[1] < 30) return;
+    const k = d.join(' × '); n[k] = (n[k] || 0) + 1;
+  });
+  return Object.entries(n).sort((a, b) => parseFloat(b[0]) - parseFloat(a[0]));
+}
+const CUTS = { kitchen: cutList('kitchen') };
+const $ = id => document.getElementById(id);
+const shownKeys = () => order.filter(k => parts[k].show);
+
+function renderBom() {
+  let n = 0, kg = 0, open = 0, html = '';
+  PHASES.forEach(([title, note, keys]) => {
+    let rows = '';
+    keys.filter(k => parts[k].show && BOM[k]).forEach(k => BOM[k].forEach(([name, q, size, st, m, extra]) => {
+      n++; kg += q * m; if (st === 'sug' || st === 'open') open++;
+      rows += `<button type="button" class="item${k === selected ? ' sel' : ''}" data-k="${k}"><span class="q">${q} ×</span>` +
+        `<span>${t(name)}<small>${[size, extra && t(extra), m && (q * m).toFixed(1) + ' kg'].filter(Boolean).join(' · ')}</small></span><span class="tag ${st}">${t(STATUS[st])}</span></button>`;
+      if (name === 'Kitchen plywood') rows += `<details class="cut"><summary>${t('Panels as drawn')}</summary>${CUTS.kitchen.map(([d, c]) => `<div>${c} × ${d}</div>`).join('')}</details>`;
+    }));
+    if (rows) html += `<h3>${t(title)} · ${t(note)}</h3>${rows}`;
+  });
+  $('bom').innerHTML = html;
+  $('bom-sum').innerHTML = `<div><b>${n}</b>${t('items')}</div><div><b>${kg.toFixed(0)} kg</b>${t('known weight')}</div><div><b>${open}</b>${t('to decide')}</div>`;
+}
+$('bom').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) select(b.dataset.k); });
+$('b-csv').addEventListener('click', async () => {
+  const out = [['phase', 'part', 'qty', 'size', 'status', 'kg each', 'note']];
+  PHASES.forEach(([title, , keys]) => keys.filter(k => parts[k].show && BOM[k]).forEach(k => {
+    BOM[k].forEach(([name, q, size, st, m, extra]) => out.push([t(title), t(name), q, size, t(STATUS[st]), m ? m.toFixed(2) : '', extra ? t(extra) : '']));
+    (CUTS[k] || []).forEach(([d, c]) => out.push([t(title), t('Panels as drawn'), c, d + ' mm', '', '', '']));
+  }));
+  let msg = 'Copied';
+  try { await navigator.clipboard.writeText(out.map(r => r.map(c => `"${c}"`).join(',')).join('\n')); } catch { msg = 'Could not copy'; }
+  $('b-csv').textContent = t(msg); setTimeout(() => { $('b-csv').textContent = t('Copy as CSV'); }, 1500);
+});
+
+// ---------- Selection: click a part in the model or the list ----------
+let selected = null, tab = 'build';
+function select(k) {
+  selected = k;
+  order.forEach(o => parts[o].mats.forEach(m => m.emissive.set(o === k ? '#1c1600' : '#000000')));
+  const c = $('card'); c.hidden = !k;
+  if (k) c.innerHTML = `<button type="button" aria-label="${t('Close')}">×</button><h3>${t(parts[k].name)}</h3><small>${t(parts[k].note)}</small>` +
+    (BOM[k] || []).map(([name, q, size, st]) => `<p>${q} × ${t(name)} <span class="tag ${st}">${t(STATUS[st])}</span><small>${size}</small></p>`).join('');
+  document.querySelectorAll('.item').forEach(b => b.classList.toggle('sel', b.dataset.k === k));
+  refreshLook();
+}
+$('card').addEventListener('click', e => { if (e.target.closest('button')) select(null); });
+const ray = new THREE.Raycaster(); let downAt = null;
+renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: 1 - (e.clientY - r.top) / r.height * 2 }, camera);
+  const keys = shownKeys(), solid = keys.filter(k => !parts[k].wire && !parts[k].ghost);
+  const hit = ray.intersectObjects(solid.flatMap(k => parts[k].meshes), false)[0];
+  select(hit ? solid.find(k => parts[k].meshes.includes(hit.object)) : null);
+});
+
+// ---------- Exploded view ----------
+// Shown parts: a vertical stack in assembly order, each visible layer adding one gap; walls, door and legs move outwards.
+// Selected part: its own pieces move away from its centre, everything else is ghosted.
+const LAYERS = [['chassis'], ['tfloor'], ['lowerframe'], ['rails', 'pads'], ['lock', 'floorlegs'], ['upperframe'], ['slider'], ['slides'], ['kitchen', 'fridge', 'tank'], ['stove'], ['lid'], ['tent']];
+scene.updateMatrixWorld(true);
+order.forEach(k => {
+  const p = parts[k], bb = new THREE.Box3();
+  p.meshes.forEach(m => { m.userData.base = m.position.clone(); m.userData.c = m.getWorldPosition(new THREE.Vector3()); bb.expandByPoint(m.userData.c); });
+  p.center = bb.getCenter(new THREE.Vector3());
+});
+const doorBase = doorPivot.position.clone();
+let explode = 0, scope = 'shown', layerY = {};
+const offsetOf = (k, m) => {
+  const a = explode, o = new THREE.Vector3();
+  if (scope === 'selected') return k === selected ? o.subVectors(m.userData.c, parts[k].center).multiplyScalar(0.9 * a) : o;
+  const side = Math.sign(m.userData.c.x);
+  if (k === 'body') return Math.abs(m.userData.c.x) > 1 ? o.set(side * 700 * a, 0, 0) : o.set(0, 0, 600 * a);
+  if (k === 'legs') return o.set(side * 950 * a, 0, 0);
+  o.y = (layerY[k] || 0) * a;
+  return o;
+};
+function applyExplode() {
+  const live = LAYERS.filter(l => l.some(k => parts[k].show)), gap = Math.min(300, 2400 / Math.max(1, live.length - 1));
+  layerY = {}; live.forEach((l, i) => l.forEach(k => { layerY[k] = i * gap; }));
+  order.forEach(k => { if (k !== 'struts' && k !== 'door' && k !== 'floorlegs') parts[k].meshes.forEach(m => m.position.copy(m.userData.base).add(offsetOf(k, m))); });
+  const on = scope === 'shown' ? explode : 0;
+  floorLegs.forEach(g => { g.position.y = PROP.h + (layerY.floorlegs || 0) * on; });   // moved as a whole, because they rotate
+  doorPivot.position.copy(doorBase); doorPivot.position.z -= 700 * on;
+  struts.forEach(st => { st.off = new THREE.Vector3(Math.sign(st.lower.x) * 350 * on, (layerY.lid || 0) * 0.5 * on, 0); });
+}
+let zoomA = 0;
+function frameExplode() {   // back off and look higher as the stack grows, keeping the user's angle
+  const a = scope === 'shown' ? explode : 0; if (a === zoomA) return;
+  const off = camera.position.clone().sub(controls.target).multiplyScalar((1 + 0.8 * a) / (1 + 0.8 * zoomA));
+  controls.target.y += 1000 * (a - zoomA); camera.position.copy(controls.target).add(off); zoomA = a;
+}
+$('explode').addEventListener('input', e => { explode = e.target.value / 100; applyExplode(); frameExplode(); refreshLook(); });
+$('explode-scope').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  scope = b.dataset.v;
+  $('explode-scope').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  if (scope === 'selected' && selected && !explode) { explode = 0.6; $('explode').value = 60; }
+  frameExplode(); refreshLook();
+});
+for (const n of Object.keys(VIEWS)) $('v-' + n)?.addEventListener('click', () => { zoomA = 0; frameExplode(); });
+
+// ---------- Loads: each long tube of the upper frame is a beam on its two rail blocks ----------
+// Weights are split between the two tubes by their distance from each. An extended drawer pushes and pulls on the floor
+// through its slides, modelled as a linear pressure under the slides with the same total and centre of gravity.
+const G9 = 9.81, E_ALU = 70000, YIELD = 160, YIELD_WELD = 60, HAZ = 30, SAFETY = 1.5, C0_BLOCK = 36680, CHASSIS_Z0 = 300, REAR_LEG_Z = 190;
+const L = { kitchen: 120, fridge: 80, water: 70, person: 0, trailer: 216, tent: 60, bump: 1, profile: '40x60x4' };
+const FIELDS = [
+  ['kitchen', 'Kitchen, loaded', 'kg', 0, 300], ['fridge', 'Fridge, loaded', 'kg', 0, 200], ['water', 'Water system, full', 'kg', 0, 200],
+  ['person', 'Person on the floor edge', 'kg', 0, 250], ['tent', 'Roof top tent weight', 'kg', 0, 150], ['trailer', 'Empty trailer', 'kg', 50, 500],
+  ['bump', 'Bump factor', '×', 1, 5],
+];
+const PROFILES = [['40x60x4', '60 × 40 × 4 flat'], ['60x40x4', '60 × 40 × 4 upright'], ['80x40x4', '80 × 40 × 4 upright']];   // height × width × wall
+// welds: rear corner and the three spacers. The heat softens the tube HAZ mm to each side; the whole section is taken as softened there.
+const WELDS = [[UF0, UF0 + UF.w], ...spacerZ.map(z => [z, z + UF.spacer])];
+const softened = z => WELDS.some(([a, b]) => z > a - HAZ && z < b + HAZ);
+function section(name) {
+  const [h, w, th] = name.split('x').map(Number), I = (w * h ** 3 - (w - 2 * th) * (h - 2 * th) ** 3) / 12;
+  return { h, I, W: I / (h / 2), kgmm: tubeArea(w, h, th) * ALU };
+}
+const NC = 400, dz = UF.len / NC, zc = i => UF0 + (i + 0.5) * dz;
+const kgOf = k => (BOM[k] || []).reduce((s, r) => s + r[1] * r[4], 0);
+const kgSpacers = UF.spacers * tubeArea(UF.spacer, UF.h, UF.spacerT) * UF.spacerLen * ALU;
+function floorLoads(sec) {   // [kg, x, centre of gravity, contact from, contact to], z local to the sliding floor
+  const on = k => parts[k].show, l = [], len = D.slide.len;
+  if (on('slider')) l.push([kgOf('slider'), 0, len / 2, 0, len]);
+  if (on('upperframe')) l.push([sec.kgmm * (2 * UF.len - UF.w + UF.rearLen - UF.w) + kgSpacers, 0, UF0 + UF.len / 2, UF0, len]);
+  if (on('lock')) l.push([3, 0, lockZ / 2, 0, lockZ]);
+  if (on('kitchen')) l.push([L.kitchen, kitchenG.position.x, D.kitchen.len / 2 - S.kitchenA, 0, D.kitchen.len]);
+  if (on('fridge')) l.push([L.fridge, fridgeG.position.x, D.fridge.len / 2 - S.fridgeA, 0, D.fridge.len]);
+  if (on('tank')) l.push([L.water, 0, len - D.tank.d / 2, len - D.tank.d, len]);
+  if (L.person && on('slider')) l.push([L.person, 0, 50, 0, 100]);
+  return l;
+}
+// which support is carrying the rear tube: 'legs' with the floor fully out, 'pads' with it fully in. Hide the part to see the result without it.
+const propNow = () => S.floorA >= D.slide.travel - 1 && parts.floorlegs.show ? 'legs' : S.floorA <= 1 && parts.pads.show ? 'pads' : null;
+function solve() {
+  const sec = section(L.profile), loads = floorLoads(sec), [zF, zR] = blockZ, res = { sec, sides: {}, prop: propNow() };
+  for (const s of [1, -1]) {
+    const q = new Float64Array(NC), ip = Math.floor((PROP.z - UF0) / dz);
+    for (const [kg, x, c, a, b] of loads) {
+      const w = kg * G9 * L.bump * (0.5 + s * x / (2 * D.rail.x)), len = b - a, mid = (a + b) / 2;
+      const i0 = Math.round((a - UF0) / dz), i1 = Math.round((b - UF0) / dz), n = i1 - i0;
+      for (let i = i0; i < i1; i++) q[i] += w / n * (1 + 12 * (c - mid) * (zc(i) - mid) / len ** 2);
+    }
+    const beam = prop => {   // prop = upward force of the leg or pad at PROP.z
+    q[ip] -= prop;
+    let W = 0, Mz = 0; q.forEach((f, i) => { W += f; Mz += f * zc(i); });
+    const RF = (Mz - W * zR) / (zF - zR), RR = W - RF;   // + = block pressed down
+    // moment and deflection along the tube
+    const M = new Float64Array(NC); let V = 0, m = 0;
+    for (let i = 0; i < NC; i++) {
+      V += q[i]; m += V * dz; M[i] = m;
+      if (zc(i) > zR) M[i] -= RR * (zc(i) - zR);
+      if (zc(i) > zF) M[i] -= RF * (zc(i) - zF);
+    }
+    const y = new Float64Array(NC); let th = 0, d = 0;
+    for (let i = 0; i < NC; i++) { th += -M[i] / (E_ALU * sec.I) * dz; d += th * dz; y[i] = d; }
+    const at = z => y[Math.min(NC - 1, Math.round((z - UF0) / dz))], slope = (at(zF) - at(zR)) / (zF - zR);
+    const drop = -(y[0] - at(zR) + slope * (zR - UF0));           // + = rear edge goes down
+    const dropProp = -(y[ip] - at(zR) + slope * (zR - PROP.z));
+    q[ip] += prop;
+    return { RF, RR, M, drop, dropProp };
+    };
+    // a leg or pad only pushes up: just enough to hold the rear tube level with the blocks
+    let P = 0;
+    if (res.prop) { const d0 = beam(0).dropProp, d1 = beam(1000).dropProp; P = Math.max(0, 1000 * d0 / (d0 - d1)); }
+    const { RF, RR, M, drop } = beam(P);
+    const sigma = Array.from(M, v => Math.abs(v) / sec.W);
+    res.sides[s] = { P, RF, RR, sigma, peak: Math.max(...sigma.filter((_, i) => !softened(zc(i)))), weld: Math.max(...sigma.filter((_, i) => softened(zc(i)))), drop };
+  }
+  // flat bar cantilevered behind the chassis, taken alone: no help from the plywood or the steel rail
+  const zBlock = slideZ0 - S.floorA + zR, arm = Math.max(0, CHASSIS_Z0 - zBlock), Wbar = 100 * D.lowerFrame.thk ** 2 / 6;
+  res.bar = Math.max(res.sides[1].RR, res.sides[-1].RR, 0) * arm / Wbar;
+  const Pmax = Math.max(res.sides[1].P, res.sides[-1].P);
+  if (res.prop === 'pads') res.bar += Pmax * (CHASSIS_Z0 - slideZ0 - PROP.z) / Wbar;
+  res.rear = Pmax * (D.rail.x - (res.prop === 'pads' ? PROP.padX : PROP.legX)) / sec.W;   // rear tube between the support and its corner
+  // tipping, static weight only
+  const piv = res.prop === 'legs' ? slideZ0 - S.floorA + PROP.z : S.legs ? REAR_LEG_Z : D.axleZ;
+  let hold = 0, tip = 0, total = 0;
+  const add = (kg, z) => { total += kg; const m = kg * (z - piv); if (m > 0) hold += m; else tip -= m; };
+  add(L.trailer, D.axleZ + 90);
+  if (parts.tent.show) add(L.tent, D.inL / 2);
+  for (const k of ['lowerframe', 'rails']) if (parts[k].show) add(kgOf(k), (railZ0 + railZ1) / 2);
+  if (parts.upperframe.show) for (const [kg, , c] of loads) add(kg, slideZ0 - S.floorA + c);
+  res.hold = hold; res.tip = tip; res.total = total;
+  return res;
+}
+const ramp = [[0, '#3f7fc4'], [0.5, '#74b8a5'], [0.8, '#e8b53a'], [1, '#dd5a3c'], [1.6, '#9d1c2c']].map(([v, c]) => [v, new THREE.Color(c)]);
+function heat(u, out = new THREE.Color()) {
+  for (let i = 1; i < ramp.length; i++) if (u <= ramp[i][0]) return out.copy(ramp[i - 1][1]).lerp(ramp[i][1], (u - ramp[i - 1][0]) / (ramp[i][0] - ramp[i - 1][0]));
+  return out.copy(ramp[ramp.length - 1][1]);
+}
+const ALLOW = YIELD / SAFETY, ALLOW_WELD = YIELD_WELD / SAFETY, heatMat = new THREE.MeshLambertMaterial({ vertexColors: true }), solidMat = longTubes[1].material;
+const supportMat = new THREE.MeshLambertMaterial();
+const marks = [];
+for (const s of [1, -1]) for (const i of [0, 1, 2]) {   // front block, rear block, leg or pad
+  const arrow = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(), 100, 0xffffff, 60, 45);
+  arrow.visible = false; arrow.traverse(o => { if (o.material) { o.material.depthTest = false; o.renderOrder = 5; } }); floorG.add(arrow);
+  const el = document.createElement('div'); el.className = 'lbl'; el.hidden = true; bay.append(el);
+  marks.push({ s, i, arrow, el });
+}
+const f0 = v => v.toFixed(0);
+function renderLoads() {
+  const r = solve(), live = parts.upperframe.show, rows = [];
+  const row = (name, val, u, note) => rows.push(`<div class="check"><div class="top"><b>${t(name)}</b><span>${val}</span></div>` +
+    (u === null ? '' : `<div class="bar"><i style="width:${Math.min(100, u * 100)}%;background:#${heat(u).getHexString()}"></i></div>`) + (note ? `<small>${note}</small>` : '') + '</div>');
+  const holdF = r.tip ? r.hold / r.tip : Infinity;
+  if (live) {
+    for (const [s, n] of [[1, 'Upper frame, left tube'], [-1, 'Upper frame, right tube']])
+      row(n, `${f0(r.sides[s].peak)} / ${f0(ALLOW)} MPa`, r.sides[s].peak / ALLOW, `${t('Rear edge drops')} ${Math.max(0, r.sides[s].drop).toFixed(1)} mm`);
+    for (const [s, n] of [[1, 'Left tube, at the welds'], [-1, 'Right tube, at the welds']])
+      row(n, `${f0(r.sides[s].weld)} / ${f0(ALLOW_WELD)} MPa`, r.sides[s].weld / ALLOW_WELD);
+    if (r.prop) row(r.prop === 'legs' ? 'Rear tube on the fold-down legs' : 'Rear tube on the pads', `${f0(r.rear)} / ${f0(ALLOW_WELD)} MPa`, r.rear / ALLOW_WELD,
+      `${t('They carry')} ${f0(r.sides[1].P / G9)} + ${f0(r.sides[-1].P / G9)} kg. ${t('Hide them on the Build tab to compare.')}`);
+    if (parts.lowerframe.show) row('Flat bars under the rails, behind the chassis', `${f0(r.bar)} / ${f0(ALLOW)} MPa`, r.bar / ALLOW, t('Assumes nothing supports the last 300 mm of the floor.'));
+    const all = [1, -1].flatMap(s => [r.sides[s].RF, r.sides[s].RR]), max = Math.max(...all.map(Math.abs)), up = -Math.min(...all);
+    row('Rail blocks', `${(max / 1000).toFixed(1)} / ${(C0_BLOCK / 1000).toFixed(1)} kN`, max / C0_BLOCK, up > 0 ? `${t('Strongest upward pull on a block:')} ${f0(up / G9)} kg` : t('All blocks are pressed down.'));
+  } else row('The upper frame is hidden, so there is no sliding floor to check.', '', null);
+  row('Tipping backwards', t(r.prop === 'legs' ? 'over the fold-down legs' : S.legs ? 'over the rear legs' : 'over the axle, not hitched'), 1.5 / holdF,
+    r.tip ? `${t('Holding moment is')} ${holdF.toFixed(2)} ${t('times the tipping moment. Aim for 1.5 or more.')}` : t('Nothing pulls it backwards.'));
+  row('Total weight', `${f0(r.total)} kg`, r.total / 750, `${f0(r.total / 7.5)} % ${t('of the 750 kg limit')}`);
+  if (parts.slides.show && (parts.kitchen.show || parts.fridge.show)) row('Drawer slides must carry', '', null,
+    [parts.kitchen.show && `${t('kitchen')} ${f0(L.kitchen)} kg`, parts.fridge.show && `${t('fridge')} ${f0(L.fridge)} kg`].filter(Boolean).join(', ') + ` ${t('per pair, fully extended')}`);
+  $('checks').innerHTML = rows.join('');
+
+  const col = new THREE.Color();
+  for (const s of [1, -1]) {
+    const g = longTubes[s].geometry, pos = g.attributes.position, c = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const j = Math.max(0, Math.min(NC - 1, Math.floor((pos.getZ(i) + UF.len / 2) / dz)));
+      heat(r.sides[s].sigma[j] / (softened(zc(j)) ? ALLOW_WELD : ALLOW), col).toArray(c, i * 3);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  }
+  heat(r.bar / ALLOW, supportMat.color);
+  for (const m of marks) {
+    const f = r.sides[m.s][['RF', 'RR', 'P'][m.i]], on = live && (m.i < 2 || f > 1), down = f >= 0, len = 130 + Math.min(420, Math.abs(f) / 8);
+    m.f = f; m.arrow.visible = on; m.arrow.setDirection(new THREE.Vector3(0, down ? -1 : 1, 0)); m.arrow.setLength(len, 70, 50);
+    m.arrow.setColor(down ? 0x2d6fd0 : 0xd33a3a);
+    m.arrow.position.set(m.s * (m.i < 2 ? D.rail.x : r.prop === 'pads' ? PROP.padX : PROP.legX), yUF + (down ? len : 0) + longTubes[1].position.y - longTubes[1].userData.base.y, m.i < 2 ? blockZ[m.i] : PROP.z);
+    m.tip = m.arrow.position.clone(); if (!down) m.tip.y += len;
+    m.el.textContent = `${down ? '↓' : '↑'} ${f0(Math.abs(f) / G9)} kg`; m.el.hidden = !on;
+  }
+}
+$('fields').innerHTML = FIELDS.map(([k, n, u, lo, hi]) => `<label class="field"><span>${t(n)} (${u})</span><input type="number" inputmode="decimal" id="l-${k}" value="${L[k]}" min="${lo}" max="${hi}" step="any"></label>`).join('') +
+  `<label class="field"><span>${t('Upper frame tube')}</span><select id="l-profile">${PROFILES.map(([p, n]) => `<option value="${p}">${t(n)}</option>`).join('')}</select></label>`;
+$('fields').addEventListener('input', e => {
+  const k = e.target.id.slice(2);
+  if (k === 'profile') L.profile = e.target.value;
+  else { const [, , , lo, hi] = FIELDS.find(f => f[0] === k), v = parseFloat(e.target.value); if (!(v >= lo && v <= hi)) return; L[k] = v; }
+  loadKey = '';
+});
+$('fields').addEventListener('change', e => { const k = e.target.id.slice(2); if (k !== 'profile') e.target.value = L[k]; });
+$('poses').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const out = b.dataset.v.split(','); ['floor', 'kitchen', 'fridge'].forEach(k => setChecked('t-' + k, out.includes(k)));
+  queueSave();
+});
+
+// ---------- Tabs and shared refresh ----------
+const LOAD_PARTS = ['floorlegs', 'pads', 'upperframe', 'rails', 'lowerframe'];
+let loadKey = '';
+function refreshLook() {
+  applyExplode();
+  const taking = scope === 'selected' && selected && explode > 0;
+  order.forEach(k => {
+    const g = tab === 'loads' ? !LOAD_PARTS.includes(k) : !!taking && k !== selected;
+    if (parts[k].ghost !== g) { parts[k].ghost = g; applyPart(parts[k]); }
+  });
+  for (const s of [1, -1]) longTubes[s].material = tab === 'loads' ? heatMat : solidMat;
+  parts.lowerframe.meshes.forEach(m => { m.material = tab === 'loads' ? supportMat : parts.lowerframe.mats[0]; });
+  if (tab !== 'loads') marks.forEach(m => { m.arrow.visible = false; m.el.hidden = true; });
+  $('explode-hint').textContent = scope === 'shown' ? t('Separates every part that is shown.') : selected ? `${t('Taking apart:')} ${t(parts[selected].name)}` : t('Click a part in the model, then take it apart here.');
+  loadKey = '';
+}
+document.querySelector('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  tab = b.dataset.tab;
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+  for (const k of ['build', 'bom', 'loads']) $('pane-' + k).hidden = k !== tab;
+  document.querySelector('.rail').scrollTop = 0;
+  refreshLook();
+});
+const _p = new THREE.Vector3();
+function updateExtras() {   // every frame, but the maths only runs when a position or input changed
+  if (tab !== 'loads') return;
+  const key = [S.floorA, S.kitchenA, S.fridgeA, S.legs].join();
+  if (key !== loadKey) { loadKey = key; renderLoads(); }
+  floorG.updateMatrixWorld(); camera.updateMatrixWorld();
+  for (const m of marks) {
+    if (m.el.hidden) continue;
+    _p.copy(m.tip); floorG.localToWorld(_p); _p.project(camera);
+    m.el.style.transform = `translate(${((_p.x + 1) / 2 * bay.clientWidth).toFixed(1)}px, ${((1 - _p.y) / 2 * bay.clientHeight).toFixed(1)}px) translate(-50%, ${m.s > 0 ? -110 : -230}%)`;
+  }
+}
+partsChanged = () => { if (selected && !parts[selected].show) select(null); renderBom(); refreshLook(); };
+partsChanged();
 
 // theme
 applyTheme();
@@ -896,6 +1429,7 @@ function tick() {
   S.fridgeA = snap ? fridgeT : approach(S.fridgeA, fridgeT, 900 * dt);
   applyPositions();
   updateStruts();
+  updateExtras();
   controls.update();
   renderer.render(scene, camera);
   snap = false;
